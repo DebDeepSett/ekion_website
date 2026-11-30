@@ -1,38 +1,20 @@
 import { useState } from 'react'
-import { company, stats, services, values, team } from './data.js'
+import { nav, hero, tariff, approach, services, steps, segments, proof, faq, contact, footer } from './data.js'
+import { TodChart, SizingCurve, LoadShape } from './charts.jsx'
 
-function Navbar() {
-  const [open, setOpen] = useState(false)
-  const links = [
-    ['Services', '#services'],
-    ['About', '#about'],
-    ['Founders', '#team'],
-    ['Contact', '#contact'],
-  ]
+const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY
+
+function Header() {
   return (
-    <header className="nav">
-      <div className="container nav__inner">
-        <a href="#top" className="nav__brand">
-          <span className="nav__bolt">⚡</span> {company.name}
-        </a>
-        <button
-          className="nav__toggle"
-          aria-label="Toggle menu"
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          ☰
-        </button>
-        <nav className={`nav__links ${open ? 'is-open' : ''}`}>
-          {links.map(([label, href]) => (
-            <a key={href} href={href} onClick={() => setOpen(false)}>
-              {label}
-            </a>
+    <header className="header">
+      <div className="container header-inner">
+        <a href="#top" className="logo">ekion</a>
+        <nav className="nav">
+          {nav.map((n) => (
+            <a key={n.href} href={n.href}>{n.label}</a>
           ))}
-          <a href="#contact" className="btn btn--sm" onClick={() => setOpen(false)}>
-            Get a quote
-          </a>
         </nav>
+        <a href="#contact" className="btn btn-primary">Talk to an engineer</a>
       </div>
     </header>
   )
@@ -40,20 +22,21 @@ function Navbar() {
 
 function Hero() {
   return (
-    <section id="top" className="hero">
-      <div className="container hero__inner">
-        <p className="hero__eyebrow">EV Charging &amp; Energy Optimization</p>
-        <h1 className="hero__title">{company.tagline}</h1>
-        <p className="hero__lead">{company.intro}</p>
-        <div className="hero__cta">
-          <a href="#contact" className="btn">Book a demo</a>
-          <a href="#services" className="btn btn--ghost">Explore services</a>
+    <section id="top" className="hero dark">
+      <div className="container">
+        <p className="eyebrow">{hero.eyebrow}</p>
+        <h1>{hero.title}</h1>
+        <p className="hero-body">{hero.body}</p>
+        <p className="hero-body">{hero.note}</p>
+        <div className="hero-ctas">
+          <a href={hero.primary.href} className="btn btn-primary">{hero.primary.label}</a>
+          <a href={hero.secondary.href} className="btn btn-outline">{hero.secondary.label}</a>
         </div>
-        <div className="hero__stats">
-          {stats.map((s) => (
-            <div key={s.label} className="stat">
-              <span className="stat__value">{s.value}</span>
-              <span className="stat__label">{s.label}</span>
+        <div className="hero-stats">
+          {hero.stats.map((s) => (
+            <div key={s.unit}>
+              <p className="stat-value">{s.value}<span> {s.unit}</span></p>
+              <p className="stat-text">{s.text}</p>
             </div>
           ))}
         </div>
@@ -62,52 +45,44 @@ function Hero() {
   )
 }
 
-function Services() {
+function SectionHead({ title, body }) {
   return (
-    <section id="services" className="section">
-      <div className="container">
-        <h2 className="section__title">How we optimize your charging</h2>
-        <p className="section__sub">
-          We are EV charging experts, and optimization is our edge — matching every session to
-          your consumption patterns, energy prices, and available capacity.
-        </p>
-        <div className="grid grid--3">
-          {services.map((s) => (
-            <article key={s.title} className="card">
-              <div className="card__icon">{s.icon}</div>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
+    <div className="section-head">
+      <h2>{title}</h2>
+      {body && <p className="lead">{body}</p>}
+    </div>
   )
 }
 
-function About() {
+function Tariff() {
+  const { stat, bill } = tariff
   return (
-    <section id="about" className="section section--alt">
-      <div className="container about">
-        <div>
-          <h2 className="section__title">Optimization is our specialty</h2>
-          <p>
-            Ekion started with a simple conviction: the hardest part of EV charging is not the
-            hardware — it is deciding when, how fast, and at what cost each vehicle charges. That
-            is the problem we obsess over.
-          </p>
-          <p>
-            Our optimization engine reads your consumption profile, live energy prices, and
-            available capacity, then shares load dynamically across every charger — cutting cost
-            and squeezing more charging out of the connection you already have.
-          </p>
-          <div className="values">
-            {values.map((v) => (
-              <div key={v.title} className="value">
-                <h4>{v.title}</h4>
-                <p>{v.text}</p>
+    <section className="section">
+      <div className="container">
+        <SectionHead title={tariff.title} body={tariff.body} />
+        <div className="legend">
+          <span><i className="key dashed" />Your demand today</span>
+          <span><i className="key solid" />Optimised</span>
+          <span><i className="key dot" />Peak shaved</span>
+        </div>
+        <TodChart />
+        <p className="caption">{tariff.caption}</p>
+        <div className="tariff-grid">
+          <div className="tod-stat">
+            <p className="label">{stat.label}</p>
+            <p className="big-mono">{stat.value}</p>
+            <p>{stat.text}</p>
+            <p className="source">{stat.source}</p>
+          </div>
+          <div className="card bill">
+            <p className="label">{bill.title}</p>
+            {bill.rows.map((r) => (
+              <div key={r.label} className={`bill-row${r.timing ? ' timing' : ''}`}>
+                <span>{r.label}</span>
+                <div className="bar"><i style={{ width: `${r.pct}%` }} /></div>
               </div>
             ))}
+            <p className="bill-legend"><i className="key dot" />{bill.legend}</p>
           </div>
         </div>
       </div>
@@ -115,18 +90,109 @@ function About() {
   )
 }
 
-function Team() {
+function Approach() {
+  const { design, optimise, dashboard } = approach
   return (
-    <section id="team" className="section">
+    <section className="section ruled">
       <div className="container">
-        <h2 className="section__title">Meet the founders</h2>
-        <div className="grid grid--3">
-          {team.map((m) => (
-            <article key={m.name} className="member">
-              <div className="member__avatar">{m.initials}</div>
-              <h3>{m.name}</h3>
-              <p>{m.role}</p>
-            </article>
+        <SectionHead title={approach.title} body={approach.body} />
+        <div className="two-col">
+          <div>
+            <p className="eyebrow">{design.label}</p>
+            <h3>{design.title}</h3>
+            <p className="muted-body">{design.body}</p>
+            <div className="design-visual">
+              <div className="thumb"><img src="images/service-solar.jpg" alt="" loading="lazy" /></div>
+              <SizingCurve />
+            </div>
+          </div>
+          <div>
+            <p className="eyebrow">{optimise.label}</p>
+            <h3>{optimise.title}</h3>
+            <p className="muted-body">{optimise.body}</p>
+            <div className="dashboard">
+              <div className="dash-top">
+                <span><i className="live" />TakaOS</span>
+                <span className="label">Illustrative</span>
+              </div>
+              <p className="dash-now">{dashboard.nowKw} <span>kW now</span></p>
+              <div className="dash-bar"><i style={{ width: `${(dashboard.nowKw / dashboard.limitKw) * 100}%` }} /></div>
+              <p className="dash-caption">Site load against the peak limit</p>
+              {dashboard.rows.map((r) => (
+                <div key={r.label} className="dash-row">
+                  <span>{r.label}</span>
+                  <span className="mono">{r.dot && <i className="live sm" />}{r.value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Services() {
+  return (
+    <section id="services" className="section ruled">
+      <div className="container">
+        <SectionHead title={services.title} body={services.body} />
+        <ul className="service-list">
+          {services.items.map((s) => (
+            <li key={s.title}>
+              <a href="#contact" className="service-row">
+                <img src={s.img} alt={s.title} loading="lazy" width="72" height="72" />
+                <div>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </div>
+                <span className="service-cta">{s.cta} →</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+function Steps() {
+  const last = steps.items.length - 1
+  return (
+    <section id="how-it-works" className="section ruled">
+      <div className="container">
+        <SectionHead title={steps.title} body={steps.body} />
+        <ol className="steps">
+          {steps.items.map((s, i) => (
+            <li key={s.title} className={i === last ? 'final' : ''}>
+              <div className="step-track"><i /></div>
+              <p className="step-num">{String(i + 1).padStart(2, '0')}</p>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+function Segments() {
+  return (
+    <section className="section ruled">
+      <div className="container">
+        <SectionHead title={segments.title} body={segments.body} />
+        <div className="three-col">
+          {segments.items.map((s) => (
+            <div key={s.title}>
+              <div className="card shape-card">
+                <p className="label">{s.label}</p>
+                <LoadShape points={s.shape} />
+                <p className="mono-sm">{s.caption}</p>
+              </div>
+              <h3>{s.title}</h3>
+              <p className="muted-body">{s.text}</p>
+            </div>
           ))}
         </div>
       </div>
@@ -134,47 +200,114 @@ function Team() {
   )
 }
 
-function Contact() {
-  const [sent, setSent] = useState(false)
+function Proof() {
   return (
-    <section id="contact" className="section section--alt">
-      <div className="container contact">
-        <div className="contact__info">
-          <h2 className="section__title">Let&apos;s talk</h2>
-          <p>Tell us about your site or fleet and we&apos;ll put together a plan.</p>
-          <ul className="contact__list">
-            <li><strong>Email</strong> {company.email}</li>
-            <li><strong>Phone</strong> {company.phone}</li>
-            <li><strong>Office</strong> {company.address}</li>
-          </ul>
+    <section id="proof" className="proof dark">
+      <div className="container">
+        <SectionHead title={proof.title} body={proof.body} />
+        <div className="three-col proof-points">
+          {proof.points.map((p) => <p key={p}>{p}</p>)}
         </div>
-        <form
-          className="contact__form"
-          onSubmit={(e) => {
-            e.preventDefault()
-            setSent(true)
-          }}
-        >
-          {sent ? (
-            <p className="contact__thanks">Thanks — we&apos;ll be in touch shortly. ⚡</p>
-          ) : (
-            <>
-              <label>
-                Name
-                <input type="text" name="name" required />
-              </label>
-              <label>
-                Email
-                <input type="email" name="email" required />
-              </label>
-              <label>
-                How can we help?
-                <textarea name="message" rows="4" required />
-              </label>
-              <button type="submit" className="btn">Send message</button>
-            </>
-          )}
-        </form>
+      </div>
+    </section>
+  )
+}
+
+function Faq() {
+  return (
+    <section id="faq" className="section">
+      <div className="container two-col">
+        <h2>{faq.title}</h2>
+        <dl className="faq">
+          {faq.items.map((f) => (
+            <div key={f.q}>
+              <dt>{f.q}</dt>
+              <dd>{f.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  )
+}
+
+function ContactForm() {
+  const [status, setStatus] = useState('idle') // idle | sending | sent | error
+
+  async function onSubmit(e) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const data = Object.fromEntries(new FormData(form))
+    if (data.botcheck) return
+    if (!WEB3FORMS_KEY) {
+      console.error('VITE_WEB3FORMS_KEY is not set')
+      setStatus('error')
+      return
+    }
+    setStatus('sending')
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `New ekion.in enquiry from ${data.name} (${data.company})`,
+          from_name: 'ekion.in website',
+          replyto: data.email,
+          ...data,
+        }),
+      })
+      const json = await res.json()
+      if (!json.success) throw new Error(json.message)
+      form.reset()
+      setStatus('sent')
+    } catch (err) {
+      console.error(err)
+      setStatus('error')
+    }
+  }
+
+  if (status === 'sent') {
+    return (
+      <div className="form-card sent">
+        <h3>Thanks, we’ve got it.</h3>
+        <p>We’ll come back with what we need and the next step.</p>
+      </div>
+    )
+  }
+
+  return (
+    <form className="form-card" onSubmit={onSubmit}>
+      <div className="form-grid">
+        <label>Name<input name="name" required placeholder="Your name" autoComplete="name" /></label>
+        <label>Company<input name="company" required placeholder="Company name" autoComplete="organization" /></label>
+        <label>Email<input name="email" type="email" required placeholder="you@company.in" autoComplete="email" /></label>
+        <label>Phone<input name="phone" type="tel" required placeholder="+91" autoComplete="tel" /></label>
+        <label className="full">Your query
+          <textarea name="query" required rows="5" placeholder="Tell us about your site, or what you’d like: sizing study, demo, monitoring pilot…" />
+        </label>
+        <input type="checkbox" name="botcheck" className="hp" tabIndex="-1" autoComplete="off" aria-hidden="true" />
+      </div>
+      <button className="btn btn-primary btn-block" disabled={status === 'sending'}>
+        {status === 'sending' ? 'Sending…' : 'Send enquiry'}
+      </button>
+      {status === 'error' && (
+        <p className="form-error" role="alert">Something went wrong sending your enquiry. Please try again in a moment.</p>
+      )}
+      <p className="form-note">{contact.privacy}</p>
+    </form>
+  )
+}
+
+function Contact() {
+  return (
+    <section id="contact" className="contact dark">
+      <div className="container two-col">
+        <div>
+          <h2>{contact.title}</h2>
+          <p className="lead">{contact.body}</p>
+        </div>
+        <ContactForm />
       </div>
     </section>
   )
@@ -182,13 +315,24 @@ function Contact() {
 
 function Footer() {
   return (
-    <footer className="footer">
-      <div className="container footer__inner">
-        <span>
-          <span className="nav__bolt">⚡</span> {company.name}
-        </span>
-        <span>© {new Date().getFullYear()} {company.name} Ltd. All rights reserved.</span>
-        <span className="footer__note">Demo site — dummy content.</span>
+    <footer className="footer dark">
+      <div className="container">
+        <div className="footer-grid">
+          <div>
+            <p className="logo">ekion</p>
+            <p className="footer-tag">{footer.tagline}</p>
+            <p>{footer.partner}</p>
+          </div>
+          <div>
+            <p className="label">Services</p>
+            {footer.services.map((s) => <a key={s} href="#services">{s}</a>)}
+          </div>
+          <div>
+            <p className="label">Company</p>
+            {footer.company.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
+          </div>
+        </div>
+        <p className="copyright">© {new Date().getFullYear()} ekion</p>
       </div>
     </footer>
   )
@@ -197,12 +341,16 @@ function Footer() {
 export default function App() {
   return (
     <>
-      <Navbar />
+      <Header />
       <main>
         <Hero />
+        <Tariff />
+        <Approach />
         <Services />
-        <About />
-        <Team />
+        <Steps />
+        <Segments />
+        <Proof />
+        <Faq />
         <Contact />
       </main>
       <Footer />

@@ -1,32 +1,50 @@
-# Ekion — Company Website
+# ekion.in
 
-A single-page marketing site for **Ekion**, a (fictional) EV charging & energy solutions
-company. Built with **Vite + React**. All content is placeholder/dummy data.
+Source for **www.ekion.in**, migrated from Framer to code. Built with **Vite + React**,
+deployed to **GitHub Pages** on every push to `main`.
 
 ## Develop locally
 
 ```bash
 npm install
-npm run dev      # start dev server at http://localhost:5173
+npm run dev      # http://localhost:5173
 npm run build    # production build into dist/
 npm run preview  # preview the production build
 ```
 
-Content lives in [`src/data.js`](src/data.js) — edit that to change copy, stats,
-services, and team. Styles are in [`src/index.css`](src/index.css).
+- Copy and content: [`src/data.js`](src/data.js)
+- Layout/sections: [`src/App.jsx`](src/App.jsx)
+- Illustrative charts (SVG drawn in code): [`src/charts.jsx`](src/charts.jsx)
+- Styles: [`src/index.css`](src/index.css)
+- Images: [`public/images/`](public/images)
 
-## Deploy to GitHub Pages (free hosting)
+## Contact form (Web3Forms)
 
-This repo includes a GitHub Actions workflow (`.github/workflows/deploy.yml`) that
-builds the site and publishes it to GitHub Pages on every push to `main`.
+The enquiry form posts to [Web3Forms](https://web3forms.com), which emails each
+submission to the address the access key was created with.
 
-**One-time setup after you push:**
+1. Get a free access key at https://web3forms.com using the inbox that should receive enquiries.
+2. Local dev: create `.env.local` with `VITE_WEB3FORMS_KEY=your-key`.
+3. Production: in GitHub, **Settings → Secrets and variables → Actions → Variables**,
+   add `WEB3FORMS_KEY`. The deploy workflow passes it into the build.
 
-1. Create a repo on GitHub and push this project to the `main` branch.
-2. In the repo, go to **Settings → Pages**.
-3. Under **Build and deployment → Source**, choose **GitHub Actions**.
-4. Push (or re-run the workflow). The site publishes to
-   `https://<your-username>.github.io/<repo-name>/`.
+## Hosting on ekion.in (GitHub Pages)
 
-The Vite `base` is set to `./` (relative), so it works from a project subpath or a
-custom domain without changes.
+`public/CNAME` sets the custom domain to `www.ekion.in`.
+
+One-time setup:
+
+1. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
+2. At your domain registrar, replace the Framer DNS records with:
+
+   | Type  | Name  | Value                   |
+   |-------|-------|-------------------------|
+   | A     | @     | 185.199.108.153         |
+   | A     | @     | 185.199.109.153         |
+   | A     | @     | 185.199.110.153         |
+   | A     | @     | 185.199.111.153         |
+   | CNAME | www   | debdeepsett.github.io   |
+
+3. In **Settings → Pages**, confirm the custom domain shows `www.ekion.in`, wait for the
+   DNS check to pass, then tick **Enforce HTTPS**. `ekion.in` will redirect to `www.ekion.in`.
+4. Remove/unpublish the domain from the Framer project so it stops claiming it.
