@@ -14,9 +14,9 @@ npm run preview  # preview the production build
 
 - Copy and content: [`src/data.js`](src/data.js)
 - Layout/sections: [`src/App.jsx`](src/App.jsx)
-- Illustrative charts (SVG drawn in code): [`src/charts.jsx`](src/charts.jsx)
+- Live dispatch panel, icons, pictograms and charts (SVG drawn in code): [`src/charts.jsx`](src/charts.jsx)
 - Styles: [`src/index.css`](src/index.css)
-- Images: [`public/images/`](public/images)
+- Feature illustrations (standalone SVGs): [`src/assets/illustrations/`](src/assets/illustrations)
 
 ## Contact form (Web3Forms)
 
